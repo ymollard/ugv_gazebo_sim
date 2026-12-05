@@ -48,6 +48,21 @@ ros2 launch scout_gazebo_sim scout_mini_empty_world.launch.py lidar:=false camer
 ```
 Topics: `scout_mini/scan`, `scout_mini/rgb_cam/image_raw`, `scout_mini/rgb_cam/depth/image_raw`, `scout_mini/rgb_cam/points`, `scout_mini/rgb_cam/camera_info`, `scout_mini/gps/fix`.
 
+### Rubicon worlds (rough terrain)
+
+The `agilex_rubicon_worlds` package spawns the robot in the [Rubicon](https://app.gazebosim.org/OpenRobotics/fuel/models/Rubicon) or [Rubicon Snowy](https://app.gazebosim.org/OpenRobotics/fuel/models/Rubicon%20Snowy) world.
+
+```bash
+ros2 launch agilex_rubicon_worlds rubicon.launch.py world:=rubicon_snowy
+```
+
+- **First launch:** Gazebo downloads the terrain from Gazebo Fuel (~350 MB per world). Gazebo looks frozen during the download: be patient. The terrain is then cached in `~/.gz/fuel`.
+- **Options:** `world:=rubicon|rubicon_snowy`, `use_rviz`, `lidar`, `camera`, `gps`, `x_pose`, `y_pose`, `z_pose`, `yaw_pose`.
+- **Spawn point:** a flat area in front of the default Gazebo camera. If you change `x_pose`/`y_pose`, also give `z_pose`: the ground is between 0 and 5 m high.
+- **Camera:** to center the view on the robot, right-click it in the Entity tree > *Move to*.
+- **GPS:** the world is located on the Rubicon Trail (California).
+- **Terrain:** steep slopes and big rocks. The Scout Mini is best driven on the gentle areas.
+
 ## Install the Gazebo software
 
 Gazebo is  a simulator. Gazebo simulates multiple robots in a 3D environment, with extensive dynamic interaction between objects.
