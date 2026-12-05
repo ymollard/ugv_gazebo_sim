@@ -102,7 +102,13 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(
             os.path.join(launch_file_dir, "scout_mini_robot_state_publisher.launch.py")
         ),
-        launch_arguments={"use_sim_time": use_sim_time, "namespace": namespace}.items(),
+        launch_arguments={
+            "use_sim_time": use_sim_time,
+            "namespace": namespace,
+            "lidar": LaunchConfiguration("lidar"),
+            "camera": LaunchConfiguration("camera"),
+            "gps": LaunchConfiguration("gps"),
+        }.items(),
     )
 
     robot_spawn_cmd = IncludeLaunchDescription(
@@ -130,25 +136,21 @@ def generate_launch_description():
         arguments=["--ros-args", "-p", f"config_file:={namespaced_bridge_file}"],
     )
 
-    ros_gz_bridge_image_node = Node(
-        package="ros_gz_image",
-        executable="image_bridge",
-        arguments=["/scout_mini/rgb_cam/image_raw"],
-    )
-
     ld = LaunchDescription()
 
     # Declare the launch options
     ld.add_action(declare_world_name_arg)
     ld.add_action(declare_user_rviz_arg)
     ld.add_action(declare_rviz_config_file_arg)
+    ld.add_action(DeclareLaunchArgument("lidar", default_value="true", description="Add the 2D lidar"))
+    ld.add_action(DeclareLaunchArgument("camera", default_value="true", description="Add the RGB-D camera"))
+    ld.add_action(DeclareLaunchArgument("gps", default_value="true", description="Add the GPS"))
 
     # Add the commands to the launch description
     ld.add_action(gzserver_cmd)
     ld.add_action(robot_state_publisher_cmd)
     ld.add_action(robot_spawn_cmd)
     ld.add_action(ros_gz_bridge_node)
-    ld.add_action(ros_gz_bridge_image_node)
 
     ld.add_action(rviz_node)
 

@@ -39,6 +39,15 @@ ros2 launch bunker_gazebo_sim bunker_empty_world.launch.py
 ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -r cmd_vel:=/bunker/cmd_vel
 ```
 
+### Sensors (2D lidar, RGB-D camera, GPS)
+
+The Scout Mini has an optional 2D lidar, RGB-D camera and GPS, all enabled by default.
+Disable them with launch args:
+```bash
+ros2 launch scout_gazebo_sim scout_mini_empty_world.launch.py lidar:=false camera:=true gps:=false
+```
+Topics: `scout_mini/scan`, `scout_mini/rgb_cam/image_raw`, `scout_mini/rgb_cam/depth/image_raw`, `scout_mini/rgb_cam/points`, `scout_mini/rgb_cam/camera_info`, `scout_mini/gps/fix`.
+
 ## Install the Gazebo software
 
 Gazebo is  a simulator. Gazebo simulates multiple robots in a 3D environment, with extensive dynamic interaction between objects.

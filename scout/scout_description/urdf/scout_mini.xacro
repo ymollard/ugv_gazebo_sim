@@ -216,4 +216,7 @@
             <dimensions>2</dimensions>
         </plugin>
     </gazebo>
+    <!-- Optional sensors: lidar, RGB-D camera, GPS (xacro args lidar/camera/gps) -->
+    <xacro:include filename="$(find scout_description)/urdf/sensors.xacro" />
+
 </robot>
