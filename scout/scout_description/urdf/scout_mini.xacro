@@ -52,9 +52,9 @@
 
     <link name="inertial_link">
         <inertial>
-            <mass value="132.3898489950015" />
+            <mass value="19.24" />
             <origin xyz=" 0 0 0" />
-            <inertia ixx="0.185196122711036" ixy="4.30144213829512E-08" ixz="5.81037523686401E-08" iyy="0.364893736238929" iyz="-0.000386720198091934" izz="0.223868521722778" />
+            <inertia ixx="0.2689" ixy="0" ixz="0" iyy="0.5297" iyz="0" izz="0.7485" />
         </inertial>
     </link>
 
@@ -67,9 +67,9 @@
     <!-- Scout wheel -->
     <link name="front_right_wheel_link">
         <inertial>
-            <mass value="3" />
+            <mass value="1" />
             <origin xyz="0 0 0" />
-            <inertia ixx="0.7171" ixy="0" ixz="0" iyy="0.7171" iyz="0" izz="0.1361" />
+            <inertia ixx="0.0024" ixy="0" ixz="0" iyy="0.0024" iyz="0" izz="0.0032" />
         </inertial>
         <visual>
             <origin xyz="0 0 0" rpy="0 0 0" />
@@ -94,9 +94,9 @@
 
     <link name="front_left_wheel_link">
         <inertial>
-            <mass value="3" />
+            <mass value="1" />
             <origin xyz="0 0 0" />
-            <inertia ixx="0.7171" ixy="0" ixz="0" iyy="0.7171" iyz="0" izz="0.1361" />
+            <inertia ixx="0.0024" ixy="0" ixz="0" iyy="0.0024" iyz="0" izz="0.0032" />
         </inertial>
         <visual>
             <origin xyz="0 0 0" rpy="0 0 0" />
@@ -121,9 +121,9 @@
 
     <link name="rear_right_wheel_link">
         <inertial>
-            <mass value="3" />
+            <mass value="1" />
             <origin xyz="0 0 0" />
-            <inertia ixx="0.7171" ixy="0" ixz="0" iyy="0.7171" iyz="0" izz="0.1361" />
+            <inertia ixx="0.0024" ixy="0" ixz="0" iyy="0.0024" iyz="0" izz="0.0032" />
         </inertial>
         <visual>
             <origin xyz="0 0 0" rpy="0 0 0" />
@@ -148,9 +148,9 @@
 
     <link name="rear_left_wheel_link">
         <inertial>
-            <mass value="3" />
+            <mass value="1" />
             <origin xyz="0 0 0" />
-            <inertia ixx="0.7171" ixy="0" ixz="0" iyy="0.7171" iyz="0" izz="0.1361" />
+            <inertia ixx="0.0024" ixy="0" ixz="0" iyy="0.0024" iyz="0" izz="0.0032" />
         </inertial>
         <visual>
             <origin xyz="0 0 0" rpy="0 0 0" />
