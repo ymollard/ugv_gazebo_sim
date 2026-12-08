@@ -2,6 +2,30 @@
 
 <robot name="scout_mini"
     xmlns:xacro="http://ros.org/wiki/xacro">
+
+    <!-- ================= Suspension settings ================= -->
+    <!-- Stiffness preset: hard / medium / soft, e.g. "xacro scout_mini.xacro suspension:=soft" -->
+    <xacro:arg name="suspension" default="medium" />
+    <xacro:property name="suspension" value="$(arg suspension)" />
+
+    <!-- Sag of each wheel (m) when the robot stands still on flat ground -->
+    <xacro:property name="sag"
+        value="${0.005 if suspension == 'hard' else (0.02 if suspension == 'soft' else 0.01)}" />
+
+    <xacro:property name="arm_length" value="0.085" />   <!-- pivot to wheel axis, along x (m) -->
+    <xacro:property name="travel" value="0.04" />        <!-- max wheel travel, up and down (m) -->
+    <xacro:property name="arm_mass" value="0.2" />
+    <xacro:property name="total_mass" value="23.24" />   <!-- official weight: 23 kg -->
+    <xacro:property name="wheel_load" value="${total_mass * 9.81 / 4}" />  <!-- N per wheel -->
+
+    <!-- Torsion spring at the pivot: k = load x arm_length^2 / sag (N.m/rad) -->
+    <xacro:property name="spring_stiffness" value="${wheel_load * arm_length**2 / sag}" />
+    <!-- Rest angle of the spring chosen so that the arm is at its nominal angle under load -->
+    <xacro:property name="spring_reference" value="${-sag / arm_length}" />
+    <!-- Damping ratio 0.7: no bouncing. Inertia seen by the joint = quarter of the mass x arm_length^2 -->
+    <xacro:property name="spring_damping"
+        value="${2 * 0.7 * sqrt(spring_stiffness * total_mass / 4 * arm_length**2)}" />
+
     <!-- Vehicle Geometries -->
     <!-- Base link -->
     <link name="base_link">
@@ -18,43 +42,14 @@
                 <box size="0.561 0.39 0.125" />
             </geometry>
         </collision>
-        <!-- 4 wheel arms, oriented like the arms of the visual mesh
-             (leave the space under the body empty) -->
-        <!-- Front left arm -->
-        <collision>
-            <origin xyz="0.197 0.147 -0.074" rpy="0 0.55 0.24" />
-            <geometry>
-                <box size="0.12 0.082 0.04" />
-            </geometry>
-        </collision>
-        <!-- Front right arm -->
-        <collision>
-            <origin xyz="0.197 -0.147 -0.074" rpy="0 0.55 -0.24" />
-            <geometry>
-                <box size="0.12 0.082 0.04" />
-            </geometry>
-        </collision>
-        <!-- Rear left arm -->
-        <collision>
-            <origin xyz="-0.197 0.147 -0.074" rpy="0 -0.55 -0.24" />
-            <geometry>
-                <box size="0.12 0.082 0.04" />
-            </geometry>
-        </collision>
-        <!-- Rear right arm -->
-        <collision>
-            <origin xyz="-0.197 -0.147 -0.074" rpy="0 -0.55 0.24" />
-            <geometry>
-                <box size="0.12 0.082 0.04" />
-            </geometry>
-        </collision>
     </link>
 
+    <!-- Chassis: 23.24 kg - 4 wheels (1 kg) - 4 arms (0.2 kg) -->
     <link name="inertial_link">
         <inertial>
-            <mass value="19.24" />
+            <mass value="18.44" />
             <origin xyz=" 0 0 0" />
-            <inertia ixx="0.2689" ixy="0" ixz="0" iyy="0.5297" iyz="0" izz="0.7485" />
+            <inertia ixx="0.2577" ixy="0" ixz="0" iyy="0.5077" iyz="0" izz="0.7174" />
         </inertial>
     </link>
 
@@ -64,114 +59,74 @@
         <child link="inertial_link" />
     </joint>
 
-    <!-- Scout wheel -->
-    <link name="front_right_wheel_link">
-        <inertial>
-            <mass value="1" />
-            <origin xyz="0 0 0" />
-            <inertia ixx="0.0024" ixy="0" ixz="0" iyy="0.0024" iyz="0" izz="0.0032" />
-        </inertial>
-        <visual>
-            <origin xyz="0 0 0" rpy="0 0 0" />
-            <geometry>
-                <mesh filename="package://scout_description/meshes/wheel.dae" />
-            </geometry>
-        </visual>
-        <collision>
-            <origin xyz="0 0 0.0375" rpy="0 0 0" />
-            <geometry>
-                <cylinder radius="0.08" length="0.095" />
-            </geometry>
-        </collision>
-    </link>
+    <!-- ================= Suspended wheel =================
+         front = 1 (front) or -1 (rear), side = 1 (left) or -1 (right).
+         The arm pivots on the chassis around the lateral axis (y): the wheel moves up and down. -->
+    <xacro:macro name="suspended_wheel" params="name front side">
 
-    <joint name="front_right_wheel" type="continuous">
-        <origin rpy="1.57 0 0" xyz="0.2319755 -0.2082515 -0.099998" />
-        <parent link="base_link" />
-        <child link="front_right_wheel_link" />
-        <axis xyz="0 0 -1" rpy="0 0 0" />
-    </joint>
+        <!-- Arm: pivots at its inner end, under the chassis -->
+        <joint name="${name}_arm_joint" type="revolute">
+            <origin xyz="${front*0.147} ${side*0.135} -0.042" rpy="0 0 0" />
+            <parent link="base_link" />
+            <child link="${name}_arm_link" />
+            <axis xyz="0 ${-front} 0" />  <!-- positive angle = wheel goes up (compression) -->
+            <limit lower="${-travel/arm_length}" upper="${travel/arm_length}" effort="100" velocity="10" />
+            <dynamics damping="${spring_damping}" />
+        </joint>
 
-    <link name="front_left_wheel_link">
-        <inertial>
-            <mass value="1" />
-            <origin xyz="0 0 0" />
-            <inertia ixx="0.0024" ixy="0" ixz="0" iyy="0.0024" iyz="0" izz="0.0032" />
-        </inertial>
-        <visual>
-            <origin xyz="0 0 0" rpy="0 0 0" />
-            <geometry>
-                <mesh filename="package://scout_description/meshes/wheel.dae" />
-            </geometry>
-        </visual>
-        <collision>
-            <origin xyz="0 0 0.0375" rpy="0 0 0" />
-            <geometry>
-                <cylinder radius="0.08" length="0.095" />
-            </geometry>
-        </collision>
-    </link>
+        <!-- Spring: not available in URDF, added through the Gazebo extension -->
+        <gazebo reference="${name}_arm_joint">
+            <springStiffness>${spring_stiffness}</springStiffness>
+            <springReference>${spring_reference}</springReference>
+        </gazebo>
 
-    <joint name="front_left_wheel" type="continuous">
-        <origin rpy="-1.57 0 0" xyz="0.2319755 0.2082515 -0.100998" />
-        <parent link="base_link" />
-        <child link="front_left_wheel_link" />
-        <axis xyz="0 0 1" rpy="0 0 0" />
-    </joint>
+        <link name="${name}_arm_link">
+            <!-- Same box as the arm of the visual mesh, tilted 31 deg down towards the wheel -->
+            <collision>
+                <origin xyz="${front*0.05} ${side*0.012} -0.032" rpy="0 ${front*0.55} ${front*side*0.24}" />
+                <geometry>
+                    <box size="0.12 0.082 0.04" />
+                </geometry>
+            </collision>
+            <inertial>
+                <origin xyz="${front*0.05} ${side*0.012} -0.032" rpy="0 ${front*0.55} ${front*side*0.24}" />
+                <mass value="${arm_mass}" />
+                <inertia ixx="0.000139" ixy="0" ixz="0" iyy="0.000267" iyz="0" izz="0.000352" />
+            </inertial>
+        </link>
 
-    <link name="rear_right_wheel_link">
-        <inertial>
-            <mass value="1" />
-            <origin xyz="0 0 0" />
-            <inertia ixx="0.0024" ixy="0" ixz="0" iyy="0.0024" iyz="0" izz="0.0032" />
-        </inertial>
-        <visual>
-            <origin xyz="0 0 0" rpy="0 0 0" />
-            <geometry>
-                <mesh filename="package://scout_description/meshes/wheel.dae" />
-            </geometry>
-        </visual>
-        <collision>
-            <origin xyz="0 0 0.0375" rpy="0 0 0" />
-            <geometry>
-                <cylinder radius="0.08" length="0.095" />
-            </geometry>
-        </collision>
-    </link>
+        <!-- Wheel at the outer end of the arm -->
+        <joint name="${name}_wheel" type="continuous">
+            <origin xyz="${front*arm_length} ${side*0.073} -0.058" rpy="${-side*1.57} 0 0" />
+            <parent link="${name}_arm_link" />
+            <child link="${name}_wheel_link" />
+            <axis xyz="0 0 ${side}" />
+        </joint>
 
-    <joint name="rear_right_wheel" type="continuous">
-        <origin rpy="1.57 0 0" xyz="-0.2319755 -0.2082515 -0.099998" />
-        <parent link="base_link" />
-        <child link="rear_right_wheel_link" />
-        <axis xyz="0 0 -1" rpy="0 0 0" />
-    </joint>
+        <link name="${name}_wheel_link">
+            <inertial>
+                <mass value="1" />
+                <origin xyz="0 0 0" />
+                <inertia ixx="0.0024" ixy="0" ixz="0" iyy="0.0024" iyz="0" izz="0.0032" />
+            </inertial>
+            <visual>
+                <geometry>
+                    <mesh filename="package://scout_description/meshes/wheel.dae" />
+                </geometry>
+            </visual>
+            <collision>
+                <origin xyz="0 0 0.0375" rpy="0 0 0" />
+                <geometry>
+                    <cylinder radius="0.08" length="0.095" />
+                </geometry>
+            </collision>
+        </link>
+    </xacro:macro>
 
-    <link name="rear_left_wheel_link">
-        <inertial>
-            <mass value="1" />
-            <origin xyz="0 0 0" />
-            <inertia ixx="0.0024" ixy="0" ixz="0" iyy="0.0024" iyz="0" izz="0.0032" />
-        </inertial>
-        <visual>
-            <origin xyz="0 0 0" rpy="0 0 0" />
-            <geometry>
-                <mesh filename="package://scout_description/meshes/wheel.dae" />
-            </geometry>
-        </visual>
-        <collision>
-            <origin xyz="0 0 0.0375" rpy="0 0 0" />
-            <geometry>
-                <cylinder radius="0.08" length="0.095" />
-            </geometry>
-        </collision>
-    </link>
-
-    <joint name="rear_left_wheel" type="continuous">
-        <origin rpy="-1.57 0 0" xyz="-0.2319755 0.2082515 -0.100998" />
-        <parent link="base_link" />
-        <child link="rear_left_wheel_link" />
-        <axis xyz="0 0 1" rpy="0 0 0" />
-    </joint>
+    <xacro:suspended_wheel name="front_left" front="1" side="1" />
+    <xacro:suspended_wheel name="front_right" front="1" side="-1" />
+    <xacro:suspended_wheel name="rear_left" front="-1" side="1" />
+    <xacro:suspended_wheel name="rear_right" front="-1" side="-1" />
 
     <!-- Scout gazebo plugin -->
     <gazebo>
@@ -184,6 +139,10 @@
             <joint_name>front_left_wheel</joint_name>
             <joint_name>rear_right_wheel</joint_name>
             <joint_name>rear_left_wheel</joint_name>
+            <joint_name>front_right_arm_joint</joint_name>
+            <joint_name>front_left_arm_joint</joint_name>
+            <joint_name>rear_right_arm_joint</joint_name>
+            <joint_name>rear_left_arm_joint</joint_name>
         </plugin>
     </gazebo>
     <gazebo>

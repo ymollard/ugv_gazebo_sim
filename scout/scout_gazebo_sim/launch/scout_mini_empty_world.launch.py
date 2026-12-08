@@ -108,6 +108,7 @@ def generate_launch_description():
             "lidar": LaunchConfiguration("lidar"),
             "camera": LaunchConfiguration("camera"),
             "gps": LaunchConfiguration("gps"),
+            "suspension": LaunchConfiguration("suspension"),
         }.items(),
     )
 
@@ -145,6 +146,8 @@ def generate_launch_description():
     ld.add_action(DeclareLaunchArgument("lidar", default_value="true", description="Add the 2D lidar"))
     ld.add_action(DeclareLaunchArgument("camera", default_value="true", description="Add the RGB-D camera"))
     ld.add_action(DeclareLaunchArgument("gps", default_value="true", description="Add the GPS"))
+    ld.add_action(DeclareLaunchArgument("suspension", default_value="medium",
+                                        description="Suspension stiffness: hard, medium or soft"))
 
     # Add the commands to the launch description
     ld.add_action(gzserver_cmd)

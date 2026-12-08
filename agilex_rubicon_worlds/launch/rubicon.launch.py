@@ -76,6 +76,7 @@ def launch_setup(context):
             "lidar": context.launch_configurations["lidar"],
             "camera": context.launch_configurations["camera"],
             "gps": context.launch_configurations["gps"],
+            "suspension": context.launch_configurations["suspension"],
         }.items(),
     )
 
@@ -128,5 +129,7 @@ def generate_launch_description():
         DeclareLaunchArgument("lidar", default_value="true", description="Add the 2D lidar"),
         DeclareLaunchArgument("camera", default_value="true", description="Add the RGB-D camera"),
         DeclareLaunchArgument("gps", default_value="true", description="Add the GPS"),
+        DeclareLaunchArgument("suspension", default_value="medium",
+                              description="Scout Mini suspension stiffness: hard, medium or soft"),
         OpaqueFunction(function=launch_setup),
     ])
