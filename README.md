@@ -63,7 +63,7 @@ These launch arguments work with `scout_mini_empty_world.launch.py` and `rubicon
 | `lidar` | `true` / `false` | `true` | 2D lidar |
 | `camera` | `true` / `false` | `true` | RGB-D camera |
 | `gps` | `true` / `false` | `true` | GPS |
-| `suspension` | `hard` / `medium` / `soft` | `medium` | Stiffness of the wheel suspensions |
+| `suspension` | `locked` / `hard` / `medium` / `soft` | `medium` | Stiffness of the wheel suspensions (`locked` = no suspension) |
 | `use_rviz` | `true` / `false` | `true` | Start RViz |
 
 Example:
@@ -82,6 +82,7 @@ with a torsion spring and a damper at the pivot. The wheel can move ±4 cm up an
 
 | `suspension` | Sag of each wheel when the robot stands still | Spring stiffness at the pivot |
 |---|---|---|
+| `locked` | 0 (no suspension: arms fixed to the chassis) | — |
 | `hard` | 0.5 cm | 82 N·m/rad |
 | `medium` | 1 cm | 41 N·m/rad |
 | `soft` | 2 cm | 21 N·m/rad |

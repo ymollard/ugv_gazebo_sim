@@ -130,6 +130,6 @@ def generate_launch_description():
         DeclareLaunchArgument("camera", default_value="true", description="Add the RGB-D camera"),
         DeclareLaunchArgument("gps", default_value="true", description="Add the GPS"),
         DeclareLaunchArgument("suspension", default_value="medium",
-                              description="Scout Mini suspension stiffness: hard, medium or soft"),
+                              description="Scout Mini suspension stiffness: locked, hard, medium or soft"),
         OpaqueFunction(function=launch_setup),
     ])

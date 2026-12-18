@@ -4,7 +4,8 @@
     xmlns:xacro="http://ros.org/wiki/xacro">
 
     <!-- ================= Suspension settings ================= -->
-    <!-- Stiffness preset: hard / medium / soft, e.g. "xacro scout_mini.xacro suspension:=soft" -->
+    <!-- Stiffness preset: locked / hard / medium / soft, e.g. "xacro scout_mini.xacro suspension:=soft"
+         locked = no suspension: the arms are fixed to the chassis -->
     <xacro:arg name="suspension" default="medium" />
     <xacro:property name="suspension" value="$(arg suspension)" />
 
@@ -65,7 +66,7 @@
     <xacro:macro name="suspended_wheel" params="name front side">
 
         <!-- Arm: pivots at its inner end, under the chassis -->
-        <joint name="${name}_arm_joint" type="revolute">
+        <joint name="${name}_arm_joint" type="${'fixed' if suspension == 'locked' else 'revolute'}">
             <origin xyz="${front*0.147} ${side*0.135} -0.042" rpy="0 0 0" />
             <parent link="base_link" />
             <child link="${name}_arm_link" />
@@ -75,10 +76,12 @@
         </joint>
 
         <!-- Spring: not available in URDF, added through the Gazebo extension -->
-        <gazebo reference="${name}_arm_joint">
-            <springStiffness>${spring_stiffness}</springStiffness>
-            <springReference>${spring_reference}</springReference>
-        </gazebo>
+        <xacro:unless value="${suspension == 'locked'}">
+            <gazebo reference="${name}_arm_joint">
+                <springStiffness>${spring_stiffness}</springStiffness>
+                <springReference>${spring_reference}</springReference>
+            </gazebo>
+        </xacro:unless>
 
         <link name="${name}_arm_link">
             <!-- Same box as the arm of the visual mesh, tilted 31 deg down towards the wheel -->
@@ -144,10 +147,12 @@
             <joint_name>front_left_wheel</joint_name>
             <joint_name>rear_right_wheel</joint_name>
             <joint_name>rear_left_wheel</joint_name>
-            <joint_name>front_right_arm_joint</joint_name>
-            <joint_name>front_left_arm_joint</joint_name>
-            <joint_name>rear_right_arm_joint</joint_name>
-            <joint_name>rear_left_arm_joint</joint_name>
+            <xacro:unless value="${suspension == 'locked'}">  <!-- fixed joints have no state -->
+                <joint_name>front_right_arm_joint</joint_name>
+                <joint_name>front_left_arm_joint</joint_name>
+                <joint_name>rear_right_arm_joint</joint_name>
+                <joint_name>rear_left_arm_joint</joint_name>
+            </xacro:unless>
         </plugin>
     </gazebo>
     <gazebo>

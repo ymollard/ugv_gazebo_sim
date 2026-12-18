@@ -48,6 +48,6 @@ def generate_launch_description():
         DeclareLaunchArgument("camera", default_value="true", description="Add the RGB-D camera"),
         DeclareLaunchArgument("gps", default_value="true", description="Add the GPS"),
         DeclareLaunchArgument("suspension", default_value="medium",
-                              description="Suspension stiffness: hard, medium or soft"),
+                              description="Suspension stiffness: locked, hard, medium or soft"),
         robot_state_publisher_node,
     ])
