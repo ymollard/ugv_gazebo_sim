@@ -121,6 +121,11 @@
                 </geometry>
             </collision>
         </link>
+        <gazebo reference="${name}_wheel_link">
+            <mu1>0.7</mu1>          <!-- along fdir1: sideways, lower to let the wheels skid when turning -->
+            <mu2>1.0</mu2>          <!-- rolling direction -->
+            <fdir1>0 0 1</fdir1>
+        </gazebo>
     </xacro:macro>
 
     <xacro:suspended_wheel name="front_left" front="1" side="1" />
