@@ -66,18 +66,24 @@ def launch_setup(context):
         launch_arguments={"gz_args": "-r " + world_file, "on_exit_shutdown": "true"}.items(),
     )
 
+    rsp_arguments = {
+        "use_sim_time": "true",
+        "namespace": robot,
+        "lidar": context.launch_configurations["lidar"],
+        "camera": context.launch_configurations["camera"],
+        "gps": context.launch_configurations["gps"],
+        "suspension": context.launch_configurations["suspension"],
+        "xacro_args": context.launch_configurations["xacro_args"],
+    }
+    # Empty xacro_file = default xacro of the robot
+    if context.launch_configurations["xacro_file"] != "":
+        rsp_arguments["xacro_file"] = context.launch_configurations["xacro_file"]
+
     robot_state_publisher = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(sim_share, "launch", robot + "_robot_state_publisher.launch.py")
         ),
-        launch_arguments={
-            "use_sim_time": "true",
-            "namespace": robot,
-            "lidar": context.launch_configurations["lidar"],
-            "camera": context.launch_configurations["camera"],
-            "gps": context.launch_configurations["gps"],
-            "suspension": context.launch_configurations["suspension"],
-        }.items(),
+        launch_arguments=rsp_arguments.items(),
     )
 
     spawn = Node(
@@ -131,5 +137,9 @@ def generate_launch_description():
         DeclareLaunchArgument("gps", default_value="true", description="Add the GPS"),
         DeclareLaunchArgument("suspension", default_value="medium",
                               description="Scout Mini suspension stiffness: locked, hard, medium or soft"),
+        DeclareLaunchArgument("xacro_file", default_value="",
+                              description="Scout Mini xacro file (empty = scout_mini.xacro)"),
+        DeclareLaunchArgument("xacro_args", default_value="",
+                              description='Extra xacro arguments, e.g. "my_arg:=value"'),
         OpaqueFunction(function=launch_setup),
     ])

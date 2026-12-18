@@ -65,6 +65,8 @@ These launch arguments work with `scout_mini_empty_world.launch.py` and `rubicon
 | `gps` | `true` / `false` | `true` | GPS |
 | `suspension` | `locked` / `hard` / `medium` / `soft` | `medium` | Stiffness of the wheel suspensions (`locked` = no suspension) |
 | `use_rviz` | `true` / `false` | `true` | Start RViz |
+| `xacro_file` | path to a `.xacro` | `scout_mini.xacro` | Robot to simulate: another xacro that includes `scout_mini.xacro` (e.g. with a sensor kit on top) |
+| `xacro_args` | e.g. `"suspension:=soft"` | empty | Extra xacro arguments |
 
 Example:
 ```bash
@@ -92,6 +94,8 @@ with a torsion spring and a damper at the pivot. The wheel can move ±4 cm up an
 - No official data was found on the real springs: these presets are estimates.
 - The arms are part of the chassis mesh: they do not move on screen, but their collisions and the wheels do.
 - The angle of each arm is published in `scout_mini/joint_states` (`*_arm_joint`, positive = compression).
+- To move the arms by hand without Gazebo (RViz + one slider per joint):
+  `ros2 launch scout_tweaking display.launch.py`
 
 ## Install the Gazebo software
 

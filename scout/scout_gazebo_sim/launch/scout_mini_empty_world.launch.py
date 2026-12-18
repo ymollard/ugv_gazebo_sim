@@ -109,6 +109,8 @@ def generate_launch_description():
             "camera": LaunchConfiguration("camera"),
             "gps": LaunchConfiguration("gps"),
             "suspension": LaunchConfiguration("suspension"),
+            "xacro_file": LaunchConfiguration("xacro_file"),
+            "xacro_args": LaunchConfiguration("xacro_args"),
         }.items(),
     )
 
@@ -148,6 +150,12 @@ def generate_launch_description():
     ld.add_action(DeclareLaunchArgument("gps", default_value="true", description="Add the GPS"))
     ld.add_action(DeclareLaunchArgument("suspension", default_value="medium",
                                         description="Suspension stiffness: locked, hard, medium or soft"))
+    ld.add_action(DeclareLaunchArgument(
+        "xacro_file",
+        default_value=os.path.join(get_package_share_directory("scout_description"), "urdf", "scout_mini.xacro"),
+        description="Robot xacro file (to use a robot that includes scout_mini.xacro)"))
+    ld.add_action(DeclareLaunchArgument("xacro_args", default_value="",
+                                        description='Extra xacro arguments, e.g. "my_arg:=value"'))
 
     # Add the commands to the launch description
     ld.add_action(gzserver_cmd)

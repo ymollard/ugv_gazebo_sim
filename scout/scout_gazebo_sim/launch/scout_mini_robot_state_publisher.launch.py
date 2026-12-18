@@ -17,16 +17,18 @@ def generate_launch_description():
     camera = LaunchConfiguration("camera")
     gps = LaunchConfiguration("gps")
     suspension = LaunchConfiguration("suspension")
+    xacro_file = LaunchConfiguration("xacro_file")
+    xacro_args = LaunchConfiguration("xacro_args")
 
-    xacro_path = os.path.join(
+    default_xacro_file = os.path.join(
         get_package_share_directory("scout_description"), "urdf", "scout_mini.xacro"
     )
 
     # Run xacro with the options, e.g. "xacro scout_mini.xacro lidar:=true camera:=false gps:=true suspension:=soft"
     robot_description = ParameterValue(
-        Command(["xacro ", xacro_path,
+        Command(["xacro ", xacro_file,
                  " lidar:=", lidar, " camera:=", camera, " gps:=", gps,
-                 " suspension:=", suspension]),
+                 " suspension:=", suspension, " ", xacro_args]),
         value_type=str,
     )
 
@@ -49,5 +51,9 @@ def generate_launch_description():
         DeclareLaunchArgument("gps", default_value="true", description="Add the GPS"),
         DeclareLaunchArgument("suspension", default_value="medium",
                               description="Suspension stiffness: locked, hard, medium or soft"),
+        DeclareLaunchArgument("xacro_file", default_value=default_xacro_file,
+                              description="Robot xacro file (to use a robot that includes scout_mini.xacro)"),
+        DeclareLaunchArgument("xacro_args", default_value="",
+                              description='Extra xacro arguments, e.g. "my_arg:=value"'),
         robot_state_publisher_node,
     ])
