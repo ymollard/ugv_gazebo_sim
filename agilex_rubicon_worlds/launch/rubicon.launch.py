@@ -74,10 +74,10 @@ def launch_setup(context):
         "gps": context.launch_configurations["gps"],
         "suspension": context.launch_configurations["suspension"],
         "xacro_args": context.launch_configurations["xacro_args"],
+        # Empty xacro_file = default xacro of the robot
+        "xacro_file": context.launch_configurations["xacro_file"]
+        or os.path.join(description_share, "urdf", robot + ".xacro"),
     }
-    # Empty xacro_file = default xacro of the robot
-    if context.launch_configurations["xacro_file"] != "":
-        rsp_arguments["xacro_file"] = context.launch_configurations["xacro_file"]
 
     robot_state_publisher = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
